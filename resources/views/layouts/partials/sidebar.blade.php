@@ -6,12 +6,13 @@
     $esLogistica = $rol === 'COMERCIAL_LOGISTICA';
     $esPlanta = $rol === 'JEFE_PLANTA';
     $proformasEnAlmacen = $esAdministrador || $esAlmacen;
+    $listaOrdenesActivas = request()->routeIs('ordenes-operacion.index') && request()->query('estado') === 'ACTIVAS';
 
     $comercialActivo =
         request()->routeIs('clientes.*')
         || request()->routeIs('tipos-cliente.*')
         || request()->routeIs('cotizaciones-cliente.*')
-        || request()->routeIs('ordenes-operacion.*')
+        || (request()->routeIs('ordenes-operacion.*') && ! ($esLogistica && $listaOrdenesActivas))
         || (! $proformasEnAlmacen && request()->routeIs('proformas.*'));
 
     $comprasActivo =
@@ -39,10 +40,11 @@
         || request()->routeIs('notas-salida.*')
         || ($esAlmacen && request()->routeIs('ordenes-compra.*'))
         || ($esAlmacen && request()->routeIs('requerimientos-compra.*'))
-        || ($proformasEnAlmacen && request()->routeIs('proformas.*'));
+        || ($proformasEnAlmacen && request()->routeIs('proformas.*'))
+        || ($esAlmacen && request()->routeIs('clientes.create'));
 
-    $produccionActivo = ($esPlanta || $esAdministrador)
-        && request()->routeIs('ordenes-operacion.*');
+    $produccionActivo = request()->routeIs('ordenes-operacion.*')
+        && ($esPlanta || $esAdministrador || ($esLogistica && $listaOrdenesActivas));
 
     $contabilidadActivo = request()->is(
         'modulos/cuentas-cobrar',

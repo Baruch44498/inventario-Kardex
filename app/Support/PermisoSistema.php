@@ -39,6 +39,7 @@ final class PermisoSistema
     public const ORDENES_VER_COSTOS = 'ordenes.ver_costos';
     public const ORDENES_GESTIONAR_COSTOS = 'ordenes.gestionar_costos';
 
+    public const CLIENTES_CREAR = 'clientes.crear';
     public const CLIENTES_GESTIONAR = 'clientes.gestionar';
     public const PROVEEDORES_GESTIONAR = 'proveedores.gestionar';
     public const REQUERIMIENTOS_COMPRA_CREAR = 'requerimientos.compra.crear';

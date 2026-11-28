@@ -7,7 +7,8 @@
             'salidas.listar',
             'alertas.ver',
             'requerimientos.compra.crear',
-            'proformas.crear'
+            'proformas.crear',
+            'clientes.crear'
         ))
             <details class="sidebar-group" data-sidebar-group="almacen"
                 data-active="{{ $almacenActivo ? 'true' : 'false' }}"
@@ -18,8 +19,13 @@
                 </summary>
 
                 <div class="sidebar-group__content">
-                    @if ($usuario->puede('inventario.ver'))
-                        {{-- Inventario accesible --}}
+                    @if ($esAlmacen && $usuario->puede('clientes.crear'))
+                        <a href="{{ route('clientes.create') }}"
+                            @class(['sidebar-link', 'sidebar-link--active' => request()->routeIs('clientes.create')])
+                            @if (request()->routeIs('clientes.create')) aria-current="page" @endif>
+                            <span class="sidebar-link__icon"><x-ui.icon name="users" :size="16" /></span>
+                            <span>Registrar cliente</span>
+                        </a>
                     @endif
                     @foreach ([
                         ['productos.ver', 'productos.index', 'productos.*', 'products', 'Productos'],

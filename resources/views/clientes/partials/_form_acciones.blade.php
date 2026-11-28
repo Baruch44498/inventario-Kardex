@@ -5,7 +5,7 @@
         data-cancel-form
         data-cancel-url="{{ $editando
             ? route('clientes.show', $cliente->id)
-            : route('clientes.index') }}"
+            : ($rutaRegreso ?? route('clientes.index')) }}"
     >
         Cancelar
     </button>

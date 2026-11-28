@@ -9,7 +9,7 @@
 
                 <div class="sidebar-group__content">
                     <a href="{{ route('ordenes-operacion.index', ['estado' => 'ACTIVAS']) }}"
-                        class="sidebar-link {{ request()->routeIs('ordenes-operacion.*') ? 'sidebar-link--active' : '' }}">
+                        class="sidebar-link {{ $produccionActivo ? 'sidebar-link--active' : '' }}">
                         <span class="sidebar-link__icon"><x-ui.icon name="activity" :size="16" /></span>
                         <span>Órdenes activas y avance</span>
                     </a>

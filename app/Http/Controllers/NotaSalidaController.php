@@ -14,6 +14,7 @@ use App\Services\Inventario\DisponibilidadMaterialService;
 use App\Services\Inventario\EvaluarAlertasStockService;
 use App\Services\Inventario\RegistrarNotaSalidaService;
 use App\Services\Ordenes\AreasTrabajoOrdenService;
+use App\Support\PermisoSistema as P;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -278,8 +279,13 @@ class NotaSalidaController extends Controller
             );
     }
 
-    public function show(NotaSalida $notaSalida): View
+    public function show(Request $request, NotaSalida $notaSalida): View
     {
+        abort_unless(
+            $request->user()->puede(P::SALIDAS_VER) || $notaSalida->orden_operacion_id !== null,
+            403
+        );
+
         $notaSalida->load([
             'ordenOperacion.tipoOrden',
             'ordenOperacion.cliente',

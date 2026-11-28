@@ -318,13 +318,13 @@ class Fase1802InventariosPeriodicosTest extends TestCase
         $this->assertSame(10.0, (float) $this->inventarioA->fresh()->stock_actual);
     }
 
-    public function test_logistica_solo_consulta_y_almacen_puede_anular_sin_ajustar_stock(): void
+    public function test_logistica_no_accede_al_conteo_y_almacen_puede_anular_sin_ajustar_stock(): void
     {
         $periodico = $this->abrirConteo();
 
         $this->actingAs($this->logistica)
             ->get(route('inventarios-periodicos.index'))
-            ->assertOk();
+            ->assertForbidden();
         $this->actingAs($this->logistica)
             ->get(route('inventarios-periodicos.create'))
             ->assertForbidden();

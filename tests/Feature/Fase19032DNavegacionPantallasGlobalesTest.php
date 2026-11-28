@@ -66,7 +66,7 @@ class Fase19032DNavegacionPantallasGlobalesTest extends TestCase
             "puedeAlguno(",
             "puede('clientes.gestionar')",
             "puede('compras.gestionar')",
-            "puede('inventario.ver')",
+            "'inventario.ver', 'inventario.index'",
             "puede('produccion.ver')",
             "puede('contabilidad.ver')",
             "puede('usuarios.gestionar')",

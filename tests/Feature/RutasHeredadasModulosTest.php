@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Cliente;
 use App\Models\Role;
+use App\Models\TipoCliente;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -46,6 +48,43 @@ class RutasHeredadasModulosTest extends TestCase
         foreach (['clientes', 'facturas', 'proformas'] as $modulo) {
             $this->get(route('modulos.show', $modulo))->assertForbidden();
         }
+    }
+
+    public function test_almacen_puede_registrar_clientes_desde_su_menu(): void
+    {
+        $tipo = TipoCliente::query()->create([
+            'codigo' => 'PRUEBA',
+            'nombre' => 'Cliente de prueba',
+            'porcentaje_ganancia' => 0,
+            'estado' => true,
+        ]);
+        $this->actingAs($this->usuario('ALMACEN'))
+            ->get(route('dashboard'))
+            ->assertSee('href="'.route('clientes.create').'"', false)
+            ->assertSee('Registrar cliente');
+        $this->get(route('clientes.create'))
+            ->assertOk()
+            ->assertSee('data-cancel-url="'.route('dashboard').'"', false);
+
+        $datos = [
+            'tipo_cliente_id' => $tipo->id,
+            'tipo_documento' => 'RUC',
+            'numero_documento' => '20987654321',
+            'razon_social' => 'Cliente registrado por almacén',
+            'estado' => true,
+        ];
+        $this->post(route('clientes.store'), $datos)
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('success', 'Cliente registrado correctamente.');
+
+        $cliente = Cliente::query()->where('numero_documento', $datos['numero_documento'])->sole();
+        $this->get(route('clientes.index'))->assertForbidden();
+        $this->get(route('clientes.show', $cliente))->assertForbidden();
+        $this->get(route('clientes.edit', $cliente))->assertForbidden();
+        $this->put(route('clientes.update', $cliente), $datos)->assertForbidden();
+        $this->patch(route('clientes.toggle', $cliente))->assertForbidden();
+        $this->get(route('tipos-cliente.index'))->assertForbidden();
     }
 
     private function usuario(string $codigoRol): User

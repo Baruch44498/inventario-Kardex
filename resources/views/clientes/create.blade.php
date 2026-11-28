@@ -5,9 +5,10 @@
 @section('page-title', 'Nuevo cliente')
 
 @section('content')
-    <a href="{{ route('clientes.index') }}" class="back-link">
+    @php($rutaRegreso = $puedeGestionarClientes ? route('clientes.index') : route('dashboard'))
+    <a href="{{ $rutaRegreso }}" class="back-link">
         <x-ui.icon name="arrow-left" :size="17" />
-        Volver a clientes
+        {{ $puedeGestionarClientes ? 'Volver a clientes' : 'Volver al inicio' }}
     </a>
 
     <section class="module-header module-header--compact">

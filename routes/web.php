@@ -285,13 +285,16 @@ Route::middleware(['auth', 'usuario.activo'])->group(function () {
         ->whereNumber('detalle')
         ->name('proformas.prestamos.reponer');
 
-    Route::middleware('permiso:clientes.gestionar')->group(function () {
-        Route::get('/clientes', [ClienteController::class, 'index'])
-            ->name('clientes.index');
+    Route::middleware('permiso:clientes.crear,clientes.gestionar')->group(function () {
         Route::get('/clientes/crear', [ClienteController::class, 'create'])
             ->name('clientes.create');
         Route::post('/clientes', [ClienteController::class, 'store'])
             ->name('clientes.store');
+    });
+
+    Route::middleware('permiso:clientes.gestionar')->group(function () {
+        Route::get('/clientes', [ClienteController::class, 'index'])
+            ->name('clientes.index');
         Route::get('/clientes/{cliente}', [ClienteController::class, 'show'])
             ->whereNumber('cliente')
             ->name('clientes.show');
@@ -718,7 +721,7 @@ Route::middleware(['auth', 'usuario.activo'])->group(function () {
         ->name('notas-salida.index');
 
     Route::get('/notas-salida/{notaSalida}', [NotaSalidaController::class, 'show'])
-        ->middleware('permiso:salidas.ver')
+        ->middleware('permiso:salidas.ver,produccion.ver')
         ->whereNumber('notaSalida')
         ->name('notas-salida.show');
 

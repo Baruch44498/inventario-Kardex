@@ -35,7 +35,7 @@
                                     <td role="cell" class="text-right" data-label="En uso"><x-ui.quantity :value="$herramienta->pendiente" /> {{ $herramienta->unidad_codigo }}</td>
                                     <td role="cell" data-label="Entregada a">{{ $herramienta->entregado_a ?: 'No registrado' }}</td>
                                     <td role="cell" data-label="Salida">
-                                        @if (auth()->user()->puede('salidas.ver'))
+                                        @if (auth()->user()->puedeAlguno('salidas.ver', 'produccion.ver'))
                                             <a href="{{ route('notas-salida.show', $herramienta->nota_id) }}" class="table-primary-link">{{ $herramienta->nota_codigo }}</a>
                                         @else
                                             {{ $herramienta->nota_codigo }}
