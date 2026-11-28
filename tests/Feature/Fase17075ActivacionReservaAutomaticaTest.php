@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Cliente;
 use App\Models\Inventario;
 use App\Models\MaterialRequeridoOrden;
+use App\Models\NotaSalida;
 use App\Models\OrdenOperacion;
 use App\Models\Producto;
 use App\Models\Repisa;
@@ -213,17 +214,58 @@ class Fase17075ActivacionReservaAutomaticaTest extends TestCase
             ->assertSee('Comprar');
     }
 
-    public function test_logistica_no_puede_modificar_materiales_requeridos_de_la_orden(): void
+    public function test_logistica_puede_registrar_materiales_y_activar_la_orden_desde_control_de_planta(): void
     {
         $this->actingAs($this->logistica)
             ->post(route('ordenes-operacion.materiales-requeridos.store', $this->orden), [
                 'producto_id' => $this->producto->id,
                 'cantidad' => 2,
-                'motivo' => 'Intento desde Logística.',
+                'motivo' => 'Previsión de planta.',
             ])
-            ->assertForbidden();
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
 
-        $this->assertDatabaseCount('materiales_requeridos_orden', 0);
+        $this->patch(route('ordenes-operacion.iniciar', $this->orden))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame('EN_PROCESO', $this->orden->fresh()->estado);
+        $this->assertDatabaseHas('materiales_requeridos_orden', [
+            'orden_operacion_id' => $this->orden->id,
+            'producto_id' => $this->producto->id,
+        ]);
+    }
+
+    public function test_logistica_accede_a_control_de_planta_y_solo_a_salidas_ligadas_a_ordenes(): void
+    {
+        $this->actingAs($this->logistica)
+            ->get(route('ordenes-operacion.index', ['estado' => 'ACTIVAS']))
+            ->assertOk()
+            ->assertSee('data-sidebar-group="produccion"', false)
+            ->assertSee('Órdenes activas y avance')
+            ->assertDontSee('data-sidebar-group="almacen"', false);
+
+        foreach (['productos.index', 'inventario.index', 'inventarios-periodicos.index', 'notas-salida.index'] as $ruta) {
+            $this->get(route($ruta))->assertForbidden();
+        }
+
+        $datos = [
+            'fecha_salida' => now(),
+            'estado' => 'CONFIRMADA',
+            'registrado_por' => $this->logistica->id,
+        ];
+        $orden = NotaSalida::query()->create($datos + [
+            'codigo' => 'SALIDA-ORDEN-TEST',
+            'orden_operacion_id' => $this->orden->id,
+            'motivo_salida' => 'ORDEN_OPERACION',
+        ]);
+        $interna = NotaSalida::query()->create($datos + [
+            'codigo' => 'SALIDA-INTERNA-TEST',
+            'motivo_salida' => 'USO_INTERNO',
+        ]);
+
+        $this->get(route('notas-salida.show', $orden))->assertOk();
+        $this->get(route('notas-salida.show', $interna))->assertForbidden();
     }
 
     public function test_interfaz_explica_activacion_y_ya_no_muestra_formulario_manual_de_reserva(): void

@@ -12,8 +12,17 @@ class Empleado extends Model
 {
     use HasFactory;
 
+    public const TIPOS_DOCUMENTO = [
+        'DNI' => 'DNI',
+        'CE' => 'Carné de extranjería',
+        'CPP' => 'Carné de Permiso Temporal de Permanencia',
+        'PASAPORTE' => 'Pasaporte',
+    ];
+
     protected $fillable = [
         'nombre_completo',
+        'tipo_documento',
+        // La columna histórica conserva el número de cualquier tipo de documento.
         'dni',
         'estado',
         'registrado_por',
@@ -25,6 +34,22 @@ class Empleado extends Model
         return [
             'estado' => 'boolean',
         ];
+    }
+
+    public function documentoVisible(): string
+    {
+        return self::mostrarDocumento($this->tipo_documento, $this->dni);
+    }
+
+    public static function mostrarDocumento(?string $tipo, ?string $numero): string
+    {
+        if ($numero === null || $numero === '') {
+            return '';
+        }
+
+        $etiqueta = $tipo === 'PASAPORTE' ? 'Pasaporte' : ($tipo ?? 'DNI');
+
+        return $etiqueta.' '.$numero;
     }
 
     public function registradoPor(): BelongsTo

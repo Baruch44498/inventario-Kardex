@@ -15,7 +15,7 @@
             <p class="eyebrow">Empleado registrado</p>
             <h1>{{ $empleado->nombre_completo }}</h1>
             <p>
-                DNI {{ $empleado->dni }}
+                {{ $empleado->documentoVisible() }}
                 @if ($empleado->usuario)
                     · Usuario {{ $empleado->usuario->username }}
                 @endif

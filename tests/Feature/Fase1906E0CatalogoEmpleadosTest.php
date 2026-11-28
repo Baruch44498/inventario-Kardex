@@ -28,6 +28,8 @@ class Fase1906E0CatalogoEmpleadosTest extends TestCase
                 'dni' => '74859621',
                 'estado' => '1',
             ])
+            ->assertRedirect(route('empleados.index'))
+            ->assertSessionHas('success', 'Empleado Juan Pérez Ramírez registrado correctamente.')
             ->assertSessionHasNoErrors();
 
         $empleado = Empleado::query()->sole();
@@ -83,6 +85,40 @@ class Fase1906E0CatalogoEmpleadosTest extends TestCase
             ->assertSessionHasErrors('dni');
 
         $this->assertSame(1, Empleado::query()->count());
+    }
+
+    public function test_el_documento_de_un_empleado_es_unico_por_tipo_y_numero(): void
+    {
+        $administrador = $this->usuarioConRol('ADMINISTRADOR', 'admin_documentos');
+        Empleado::query()->create([
+            'nombre_completo' => 'Empleado con DNI',
+            'dni' => '12345678',
+            'estado' => true,
+        ]);
+
+        $this->actingAs($administrador)
+            ->get(route('empleados.create'))
+            ->assertOk()
+            ->assertSee('Tipo de documento')
+            ->assertSee('Pasaporte');
+
+        $datos = ['nombre_completo' => 'Empleado extranjero', 'estado' => true];
+        $this->post(route('empleados.store'), $datos + ['tipo_documento' => 'CE', 'dni' => '12345678'])
+            ->assertSessionHasNoErrors();
+
+        $this->post(route('empleados.store'), $datos + ['tipo_documento' => 'PASAPORTE', 'dni' => ' ab-123456789 '])
+            ->assertSessionHasNoErrors();
+        $this->post(route('empleados.store'), $datos + ['tipo_documento' => 'PASAPORTE', 'dni' => 'AB-123456789'])
+            ->assertSessionHasErrors('dni');
+        $this->post(route('empleados.store'), $datos + ['tipo_documento' => 'DESCONOCIDO', 'dni' => '123'])
+            ->assertSessionHasErrors('tipo_documento');
+
+        $this->get(route('empleados.index', ['q' => 'AB-123456789']))
+            ->assertSee('Pasaporte AB-123456789')
+            ->assertDontSee('Empleado con DNI');
+        $this->assertDatabaseCount('empleados', 3);
+        $this->assertDatabaseHas('empleados', ['tipo_documento' => 'DNI', 'dni' => '12345678']);
+        $this->assertDatabaseHas('empleados', ['tipo_documento' => 'CE', 'dni' => '12345678']);
     }
 
     public function test_solo_administrador_puede_gestionar_el_catalogo(): void

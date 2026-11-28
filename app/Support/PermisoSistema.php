@@ -39,6 +39,7 @@ final class PermisoSistema
     public const ORDENES_VER_COSTOS = 'ordenes.ver_costos';
     public const ORDENES_GESTIONAR_COSTOS = 'ordenes.gestionar_costos';
 
+    public const CLIENTES_CREAR = 'clientes.crear';
     public const CLIENTES_GESTIONAR = 'clientes.gestionar';
     public const PROVEEDORES_GESTIONAR = 'proveedores.gestionar';
     public const REQUERIMIENTOS_COMPRA_CREAR = 'requerimientos.compra.crear';
@@ -53,6 +54,8 @@ final class PermisoSistema
     public const PRODUCCION_GESTIONAR = 'produccion.gestionar';
 
     public const CONTABILIDAD_VER = 'contabilidad.ver';
+    public const CONTABILIDAD_REGISTRAR_PAGOS = 'contabilidad.registrar_pagos';
+    public const CONTABILIDAD_REGISTRAR_COBROS = 'contabilidad.registrar_cobros';
 
     public const KARDEX_VER = 'kardex.ver';
     public const AUDITORIA_VER = 'auditoria.ver';

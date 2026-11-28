@@ -6,6 +6,7 @@ use App\Http\Requests\StoreClienteRequest;
 use App\Http\Requests\UpdateClienteRequest;
 use App\Models\Cliente;
 use App\Models\TipoCliente;
+use App\Support\PermisoSistema as P;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -129,10 +130,11 @@ class ClienteController extends Controller
         ));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('clientes.create', [
             'tipos' => $this->tiposActivos(),
+            'puedeGestionarClientes' => $request->user()->puede(P::CLIENTES_GESTIONAR),
         ]);
     }
 
@@ -144,12 +146,11 @@ class ClienteController extends Controller
             'es_mostrador' => false,
         ]);
 
-        return redirect()
-            ->route('clientes.show', $cliente->id)
-            ->with(
-                'success',
-                'Cliente registrado correctamente.'
-            );
+        $destino = $request->user()->puede(P::CLIENTES_GESTIONAR)
+            ? redirect()->route('clientes.show', $cliente->id)
+            : redirect()->route('dashboard');
+
+        return $destino->with('success', 'Cliente registrado correctamente.');
     }
 
     public function show(Cliente $cliente): View
