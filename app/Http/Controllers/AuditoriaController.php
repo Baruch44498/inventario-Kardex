@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditoriaEvento;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -41,12 +42,12 @@ class AuditoriaController extends Controller
             try {
                 fwrite($salida, "\xEF\xBB\xBF");
                 fputcsv($salida, [
-                    'Fecha y hora', 'Usuario', 'Módulo', 'Entidad', 'ID registro',
+                    'Fecha y hora (Perú)', 'Usuario', 'Módulo', 'Entidad', 'ID registro',
                     'Registro', 'Acción', 'Estado anterior', 'Estado nuevo', 'Campos modificados',
                 ], ';', '"', '');
                 foreach ($eventos->lazy(500) as $evento) {
                     fputcsv($salida, [
-                        $evento->created_at?->format('Y-m-d H:i:s'),
+                        $evento->fechaHoraPeru()?->format('Y-m-d H:i:s'),
                         $this->textoSeguro($evento->usuario?->username ?? 'Sistema o usuario retirado'),
                         $this->textoSeguro(self::ENTIDADES[$evento->entidad] ?? $evento->entidad),
                         $this->textoSeguro($evento->entidad),
@@ -61,7 +62,7 @@ class AuditoriaController extends Controller
             } finally {
                 fclose($salida);
             }
-        }, 'AUDITORIA_OPERACIONES_'.now()->format('Ymd_His').'.csv', [
+        }, 'AUDITORIA_OPERACIONES_'.now(AuditoriaEvento::ZONA_HORARIA)->format('Ymd_His').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Cache-Control' => 'private, no-store',
         ]);
@@ -96,10 +97,12 @@ class AuditoriaController extends Controller
             $query->where('accion', $filtros['accion']);
         }
         if (filled($filtros['desde'] ?? null)) {
-            $query->whereDate('created_at', '>=', $filtros['desde']);
+            $desde = CarbonImmutable::parse($filtros['desde'], AuditoriaEvento::ZONA_HORARIA)->startOfDay();
+            $query->where('created_at', '>=', $desde->setTimezone(config('app.timezone')));
         }
         if (filled($filtros['hasta'] ?? null)) {
-            $query->whereDate('created_at', '<=', $filtros['hasta']);
+            $diaSiguiente = CarbonImmutable::parse($filtros['hasta'], AuditoriaEvento::ZONA_HORARIA)->startOfDay()->addDay();
+            $query->where('created_at', '<', $diaSiguiente->setTimezone(config('app.timezone')));
         }
 
         return $query->latest('id');

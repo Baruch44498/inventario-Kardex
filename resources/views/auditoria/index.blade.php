@@ -29,13 +29,16 @@
             <div class="table-wrap table-wrap--responsive admin-audit-table-wrap" data-responsive-table>
                 <table class="data-table data-table--responsive admin-audit-table">
                     <thead>
-                        <tr><th>Fecha y hora</th><th>Actor</th><th>Módulo y registro</th><th>Acción</th><th>Resumen</th><th>Detalles</th></tr>
+                        <tr><th>Fecha y hora (Perú)</th><th>Actor</th><th>Módulo y registro</th><th>Acción</th><th>Resumen</th><th>Detalles</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($eventos as $evento)
                             @php($detailsId = 'auditoria-detalles-'.$evento->id)
+                            @php($fechaHora = $evento->fechaHoraPeru())
                             <tr class="admin-audit-row">
-                                <td data-label="Fecha y hora"><time datetime="{{ $evento->created_at?->toIso8601String() }}">{{ $evento->created_at?->format('d/m/Y H:i:s') }}</time></td>
+                                <td data-label="Fecha y hora (Perú)">
+                                    <time datetime="{{ $fechaHora?->toIso8601String() }}">{{ $fechaHora?->format('d/m/Y H:i:s') }}</time>
+                                </td>
                                 <td data-label="Actor">{{ $evento->usuario?->username ?? 'Sistema o usuario retirado' }}</td>
                                 <td data-label="Módulo y registro" class="admin-audit-record">
                                     <strong>{{ $entidades[$evento->entidad] ?? $evento->entidad }}</strong>
