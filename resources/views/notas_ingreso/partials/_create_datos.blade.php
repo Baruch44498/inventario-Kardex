@@ -34,9 +34,9 @@
             <div class="form-field form-field--span-2">
                 <label for="devuelto_por_empleado_id">Empleado que devuelve <span class="required-mark">*</span></label>
                 <select id="devuelto_por_empleado_id" name="devuelto_por_empleado_id" required>
-                    <option value="">Selecciona nombre y DNI</option>
+                    <option value="">Selecciona nombre y documento</option>
                     @foreach ($empleadosActivos as $empleado)
-                        <option value="{{ $empleado->id }}" @selected((int) old('devuelto_por_empleado_id') === $empleado->id)>{{ $empleado->nombre_completo }} — DNI {{ $empleado->dni }}</option>
+                        <option value="{{ $empleado->id }}" @selected((int) old('devuelto_por_empleado_id') === $empleado->id)>{{ $empleado->nombre_completo }} — {{ $empleado->documentoVisible() }}</option>
                     @endforeach
                 </select>
                 <small>Quedará vinculado a la misma orden y área de la Nota de Salida.</small>

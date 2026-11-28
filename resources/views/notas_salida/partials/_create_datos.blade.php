@@ -7,8 +7,8 @@
         @if ($motivo === 'ORDEN_OPERACION' || ($motivo === 'USO_INTERNO' && $empleadosActivos->isNotEmpty()))
             <div class="form-field form-field--span-2">
                 <label for="recibido_por_empleado_id">Empleado que recibe <span class="required-mark">*</span></label>
-                <select id="recibido_por_empleado_id" name="recibido_por_empleado_id" required><option value="">Selecciona nombre y DNI</option>@foreach ($empleadosActivos as $empleado)<option value="{{ $empleado->id }}" @selected((int) old('recibido_por_empleado_id') === $empleado->id)>{{ $empleado->nombre_completo }} — DNI {{ $empleado->dni }}</option>@endforeach</select>
-                <small>Se guardarán el nombre y DNI actuales como fotografía histórica de la entrega.</small>
+                <select id="recibido_por_empleado_id" name="recibido_por_empleado_id" required><option value="">Selecciona nombre y documento</option>@foreach ($empleadosActivos as $empleado)<option value="{{ $empleado->id }}" @selected((int) old('recibido_por_empleado_id') === $empleado->id)>{{ $empleado->nombre_completo }} — {{ $empleado->documentoVisible() }}</option>@endforeach</select>
+                <small>Se guardarán el nombre y el documento actuales como fotografía histórica de la entrega.</small>
             </div>
             @if ($empleadosActivos->isEmpty())<div class="notice notice--warning notice--block form-field--span-2"><x-ui.icon name="warning" :size="18" /><span>Primero registra y activa al empleado que recibirá los productos.</span></div>@endif
         @else

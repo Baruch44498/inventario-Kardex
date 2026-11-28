@@ -44,7 +44,7 @@
             <div><dt>Salida original</dt><dd>{{ $nota->notaSalidaOrigen?->codigo }}</dd></div>
             <div><dt>Destino original</dt><dd>{{ $nota->notaSalidaOrigen?->ordenOperacion?->codigo_orden ?? $nota->notaSalidaOrigen?->proforma?->codigo ?? $nota->notaSalidaOrigen?->motivoVisible() }}</dd></div>
             <div><dt>Área</dt><dd>{{ $nota->area_trabajo ?: 'GENERAL' }}</dd></div>
-            <div><dt>Devuelto por</dt><dd>{{ $nota->devuelto_por_nombre ?: 'No registrado' }}@if ($nota->devuelto_por_dni) · DNI {{ $nota->devuelto_por_dni }} @endif</dd></div>
+            <div><dt>Devuelto por</dt><dd>{{ $nota->devuelto_por_nombre ?: 'No registrado' }}@if ($nota->devuelto_por_dni) · {{ \App\Models\Empleado::mostrarDocumento($nota->devuelto_por_tipo_documento, $nota->devuelto_por_dni) }} @endif</dd></div>
         @elseif ($nota->proforma)
             <div><dt>Cliente</dt><dd>{{ $nota->proforma?->cliente?->razon_social ?? '—' }}</dd></div>
         @endif

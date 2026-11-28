@@ -129,6 +129,7 @@ class RegistrarNotaIngresoService
                         'devuelto_por_empleado_id' => $empleadoDevuelve?->id,
                         'devuelto_por_nombre' => $empleadoDevuelve?->nombre_completo,
                         'devuelto_por_dni' => $empleadoDevuelve?->dni,
+                        'devuelto_por_tipo_documento' => $empleadoDevuelve?->tipo_documento,
                         'codigo' => $codigo,
                         'fecha_ingreso' => $datos['fecha_ingreso'],
                         'numero_guia_remision' => $datos['numero_guia_remision'] ?? null,

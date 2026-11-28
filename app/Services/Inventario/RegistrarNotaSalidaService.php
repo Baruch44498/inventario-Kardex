@@ -110,8 +110,10 @@ class RegistrarNotaSalidaService
                         'recibido_por_nombre' => $empleadoReceptor?->nombre_completo
                             ?: ($datos['entregado_a'] ?? null),
                         'recibido_por_dni' => $empleadoReceptor?->dni,
+                        'recibido_por_tipo_documento' => $empleadoReceptor?->tipo_documento,
                         'entregado_por_nombre' => $usuario->empleado?->nombre_completo,
                         'entregado_por_dni' => $usuario->empleado?->dni,
+                        'entregado_por_tipo_documento' => $usuario->empleado?->tipo_documento,
                         'observacion' => $datos['observacion'] ?? null,
                         'estado' => 'CONFIRMADA',
                         'registrado_por' => $usuario->id,

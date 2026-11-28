@@ -236,7 +236,7 @@ class NotaSalidaController extends Controller
             'areaRuta' => $areaSeleccionada['ruta'] ?? $areaTrabajo,
             'areaTrabajo' => $areaTrabajo,
             'empleadosActivos' => in_array($motivo, ['ORDEN_OPERACION', 'USO_INTERNO'], true)
-                ? Empleado::query()->activos()->orderBy('nombre_completo')->get(['id', 'nombre_completo', 'dni'])
+                ? Empleado::query()->activos()->orderBy('nombre_completo')->get(['id', 'nombre_completo', 'tipo_documento', 'dni'])
                 : collect(),
         ]);
     }

@@ -16,7 +16,7 @@
             <h1>{{ $usuario->username }}</h1>
             <p>
                 @if ($usuario->empleado)
-                    Vinculado con {{ $usuario->empleado->nombre_completo }} · DNI {{ $usuario->empleado->dni }}.
+                    Vinculado con {{ $usuario->empleado->nombre_completo }} · {{ $usuario->empleado->documentoVisible() }}.
                 @else
                     Cuenta existente pendiente de vincular con un empleado.
                 @endif

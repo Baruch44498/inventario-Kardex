@@ -5,8 +5,8 @@
             <div><dt>Fecha de salida</dt><dd>{{ $nota->fecha_salida?->format('d/m/Y') }}</dd></div><div><dt>Motivo</dt><dd>{{ $nota->motivoVisible() }}</dd></div><div><dt>Documento origen</dt><dd>{{ $origen }}</dd></div>
             @if ($nota->ordenOperacion)<div><dt>Tipo de orden</dt><dd>{{ $nota->ordenOperacion?->tipoOrden?->codigo ?? '—' }}</dd></div><div class="output-document-panel__area"><dt>Área del trabajo</dt><dd>{{ $nota->area_trabajo ?: 'GENERAL / histórica' }}</dd></div><div><dt>Cliente</dt><dd>{{ $nota->ordenOperacion?->cliente?->razon_social ?? '—' }}</dd></div>@if ($nota->ordenOperacion?->vehiculo)<div><dt>Vehículo</dt><dd>{{ $nota->ordenOperacion->vehiculo->placa ?: ($nota->ordenOperacion->vehiculo->codigo_interno ?: '—') }}</dd></div>@endif
             @elseif ($nota->proforma)<div><dt>Cliente</dt><dd>{{ $nota->proforma?->cliente?->razon_social ?? '—' }}</dd></div>@endif
-            <div><dt>Recibido por</dt><dd>{{ $nota->recibido_por_nombre ?: ($nota->entregado_a ?: 'No registrado') }}@if ($nota->recibido_por_dni) · DNI {{ $nota->recibido_por_dni }} @endif</dd></div>
-            <div><dt>Entregado por</dt><dd>{{ $nota->entregado_por_nombre ?: ($nota->confirmador?->empleado?->nombre_completo ?? ($nota->confirmador?->username ?? '—')) }}@if ($nota->entregado_por_dni) · DNI {{ $nota->entregado_por_dni }} @endif</dd></div>
+            <div><dt>Recibido por</dt><dd>{{ $nota->recibido_por_nombre ?: ($nota->entregado_a ?: 'No registrado') }}@if ($nota->recibido_por_dni) · {{ \App\Models\Empleado::mostrarDocumento($nota->recibido_por_tipo_documento, $nota->recibido_por_dni) }} @endif</dd></div>
+            <div><dt>Entregado por</dt><dd>{{ $nota->entregado_por_nombre ?: ($nota->confirmador?->empleado?->nombre_completo ?? ($nota->confirmador?->username ?? '—')) }}@if ($nota->entregado_por_dni) · {{ \App\Models\Empleado::mostrarDocumento($nota->entregado_por_tipo_documento, $nota->entregado_por_dni) }} @endif</dd></div>
             <div><dt>Confirmado</dt><dd>{{ $nota->confirmado_en?->format('d/m/Y H:i') ?? '—' }}</dd></div>
         </dl>
     </article>

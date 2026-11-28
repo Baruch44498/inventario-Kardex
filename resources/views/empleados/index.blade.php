@@ -10,7 +10,7 @@
             <p class="eyebrow">Catálogo interno</p>
             <h1>Lista de empleados</h1>
             <p>
-                Administra los nombres y DNI que después se utilizarán para identificar
+                Administra los nombres y documentos que después se utilizarán para identificar
                 a quien recibe materiales de Almacén.
             </p>
         </div>
@@ -54,7 +54,7 @@
                         type="search"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="Nombre o DNI"
+                        placeholder="Nombre o documento"
                     >
                 </div>
             </label>
@@ -87,7 +87,7 @@
                     <thead role="rowgroup">
                         <tr role="row">
                             <th role="columnheader" scope="col">Empleado</th>
-                            <th role="columnheader" scope="col">DNI</th>
+                            <th role="columnheader" scope="col">Documento</th>
                             <th role="columnheader" scope="col">Acceso al sistema</th>
                             <th role="columnheader" scope="col">Estado</th>
                             <th role="columnheader" scope="col">Actualización</th>
@@ -98,7 +98,7 @@
                         @foreach ($empleados as $empleado)
                             <tr role="row">
                                 <td class="table-card__wide" role="cell" data-label="Empleado"><strong>{{ $empleado->nombre_completo }}</strong></td>
-                                <td role="cell" data-label="DNI">{{ $empleado->dni }}</td>
+                                <td role="cell" data-label="Documento">{{ $empleado->documentoVisible() }}</td>
                                 <td role="cell" data-label="Acceso al sistema">
                                     @if ($empleado->usuario)
                                         <strong>{{ $empleado->usuario->username }}</strong>
@@ -135,8 +135,8 @@
                                             <a
                                                 href="{{ route('empleados.edit', $empleado) }}"
                                                 class="icon-button"
-                                                title="Editar a {{ $empleado->nombre_completo }}, DNI {{ $empleado->dni }}"
-                                                aria-label="Editar a {{ $empleado->nombre_completo }}, DNI {{ $empleado->dni }}"
+                                                title="Editar a {{ $empleado->nombre_completo }}, {{ $empleado->documentoVisible() }}"
+                                                aria-label="Editar a {{ $empleado->nombre_completo }}, {{ $empleado->documentoVisible() }}"
                                             >
                                                 <x-ui.icon name="edit" :size="17" />
                                             </a>
@@ -148,10 +148,10 @@
                                                 action="{{ route('empleados.toggle', $empleado) }}"
                                                 data-confirm-title="{{ $empleado->estado ? 'Desactivar empleado' : 'Activar empleado' }}"
                                                 data-confirm="{{ $empleado->estado
-                                                    ? '¿Desactivar a '.$empleado->nombre_completo.' (DNI '.$empleado->dni.')? '.($usuarioVinculado
+                                                    ? '¿Desactivar a '.$empleado->nombre_completo.' ('.$empleado->documentoVisible().')? '.($usuarioVinculado
                                                         ? 'También se desactivará su usuario y reactivar al empleado no restaurará su acceso automáticamente.'
                                                         : 'Dejará de estar disponible para nuevas operaciones.')
-                                                    : '¿Activar a '.$empleado->nombre_completo.' (DNI '.$empleado->dni.')? '.($usuarioVinculado
+                                                    : '¿Activar a '.$empleado->nombre_completo.' ('.$empleado->documentoVisible().')? '.($usuarioVinculado
                                                         ? 'Su usuario seguirá inactivo hasta una reactivación manual.'
                                                         : 'Volverá a estar disponible para nuevas operaciones.') }}"
                                                 data-confirm-label="{{ $empleado->estado ? 'Desactivar empleado' : 'Activar empleado' }}"
@@ -160,8 +160,8 @@
                                                 @method('PATCH')
                                                 <button
                                                     class="icon-button icon-button--{{ $empleado->estado ? 'danger' : 'success' }}"
-                                                    title="{{ ($empleado->estado ? 'Desactivar' : 'Activar').' a '.$empleado->nombre_completo.', DNI '.$empleado->dni }}"
-                                                    aria-label="{{ ($empleado->estado ? 'Desactivar' : 'Activar').' a '.$empleado->nombre_completo.', DNI '.$empleado->dni }}"
+                                                    title="{{ ($empleado->estado ? 'Desactivar' : 'Activar').' a '.$empleado->nombre_completo.', '.$empleado->documentoVisible() }}"
+                                                    aria-label="{{ ($empleado->estado ? 'Desactivar' : 'Activar').' a '.$empleado->nombre_completo.', '.$empleado->documentoVisible() }}"
                                                 >
                                                     <x-ui.icon name="power" :size="17" />
                                                 </button>

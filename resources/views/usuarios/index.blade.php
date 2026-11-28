@@ -96,7 +96,7 @@
                         type="search"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="Usuario, correo, empleado o DNI"
+                        placeholder="Usuario, correo, empleado o documento"
                     >
                 </div>
             </label>
@@ -162,7 +162,7 @@
                                 <td role="cell" data-label="Empleado vinculado">
                                     @if ($usuario->empleado)
                                         <strong>{{ $usuario->empleado->nombre_completo }}</strong>
-                                        <span>DNI {{ $usuario->empleado->dni }}</span>
+                                        <span>{{ $usuario->empleado->documentoVisible() }}</span>
                                     @else
                                         <x-ui.status-badge tone="warning">PENDIENTE DE VINCULACIÓN</x-ui.status-badge>
                                     @endif

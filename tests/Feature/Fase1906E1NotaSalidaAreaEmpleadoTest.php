@@ -180,6 +180,49 @@ class Fase1906E1NotaSalidaAreaEmpleadoTest extends TestCase
         ]);
     }
 
+    public function test_la_salida_y_la_devolucion_conservan_el_documento_historico_del_empleado(): void
+    {
+        $this->receptor->update(['tipo_documento' => 'PASAPORTE', 'dni' => 'AB123456789']);
+
+        $this->actingAs($this->almacen)
+            ->get(route('notas-salida.create', ['motivo_salida' => 'USO_INTERNO']))
+            ->assertOk()
+            ->assertSee('Pasaporte AB123456789');
+
+        $this->post(route('notas-salida.store'), $this->payload([
+            'motivo_salida' => 'USO_INTERNO',
+            'orden_operacion_id' => null,
+            'area_trabajo' => null,
+            'detalles' => [['tratamiento' => 'USO_TEMPORAL']],
+        ]))->assertSessionHasNoErrors();
+
+        $salida = NotaSalida::query()->sole();
+        $this->assertSame('PASAPORTE', $salida->recibido_por_tipo_documento);
+        $this->assertSame('AB123456789', $salida->recibido_por_dni);
+        $this->assertSame('DNI', $salida->entregado_por_tipo_documento);
+
+        $this->post(route('notas-ingreso.store'), [
+            'motivo_ingreso' => 'DEVOLUCION_HERRAMIENTA',
+            'nota_salida_id' => $salida->id,
+            'devuelto_por_empleado_id' => $this->receptor->id,
+            'fecha_ingreso' => now()->toDateString(),
+            'detalles' => [[
+                'nota_salida_detalle_id' => $salida->detalles()->sole()->id,
+                'producto_id' => $this->producto->id,
+                'repisa_id' => $this->repisa->id,
+                'cantidad' => 1,
+            ]],
+        ])->assertSessionHasNoErrors();
+
+        $ingreso = NotaIngreso::query()->sole();
+        $this->assertSame('PASAPORTE', $ingreso->devuelto_por_tipo_documento);
+        $this->assertSame('AB123456789', $ingreso->devuelto_por_dni);
+        $this->receptor->update(['tipo_documento' => 'CE', 'dni' => '009876543']);
+
+        $this->get(route('notas-salida.show', $salida))->assertOk()->assertSee('Pasaporte AB123456789');
+        $this->get(route('notas-ingreso.show', $ingreso))->assertOk()->assertSee('Pasaporte AB123456789');
+    }
+
     public function test_rechaza_empleado_inactivo_y_area_ajena_a_la_orden(): void
     {
         $this->receptor->update(['estado' => false]);

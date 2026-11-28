@@ -43,7 +43,7 @@
                             value="{{ $empleadoOpcion->id }}"
                             @selected((int) old('empleado_id', $usuario->empleado_id ?? 0) === $empleadoOpcion->id)
                         >
-                            {{ $empleadoOpcion->nombre_completo }} — DNI {{ $empleadoOpcion->dni }}
+                            {{ $empleadoOpcion->nombre_completo }} — {{ $empleadoOpcion->documentoVisible() }}
                         </option>
                     @endforeach
                 </select>

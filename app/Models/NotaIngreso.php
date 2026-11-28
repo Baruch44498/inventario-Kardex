@@ -25,6 +25,7 @@ class NotaIngreso extends Model
         'devuelto_por_empleado_id',
         'devuelto_por_nombre',
         'devuelto_por_dni',
+        'devuelto_por_tipo_documento',
         'codigo',
         'fecha_ingreso',
         'numero_guia_remision',

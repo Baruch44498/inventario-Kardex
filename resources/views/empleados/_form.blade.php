@@ -8,7 +8,7 @@
         <x-ui.icon name="warning" :size="19" />
         <div>
             <strong>Revisa los campos indicados.</strong>
-            @php($primerError = collect(['nombre_completo', 'dni', 'estado'])->first(fn ($campo) => $errors->has($campo)))
+            @php($primerError = collect(['nombre_completo', 'tipo_documento', 'dni', 'estado'])->first(fn ($campo) => $errors->has($campo)))
             @if ($primerError)
                 <p><a href="#{{ $primerError }}">Ir al primer campo con error</a> y corrige el mensaje junto al campo.</p>
             @endif
@@ -46,8 +46,23 @@
             </div>
 
             <div class="form-field">
+                <label for="tipo_documento">
+                    Tipo de documento <span class="required-mark">*</span>
+                </label>
+                <select id="tipo_documento" name="tipo_documento" required
+                    @error('tipo_documento') aria-invalid="true" aria-describedby="empleado-tipo-documento-error" @enderror>
+                    @foreach (\App\Models\Empleado::TIPOS_DOCUMENTO as $codigo => $etiqueta)
+                        <option value="{{ $codigo }}" @selected(old('tipo_documento', $empleado->tipo_documento ?? 'DNI') === $codigo)>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+                @error('tipo_documento')
+                    <small id="empleado-tipo-documento-error" class="field-error">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="form-field">
                 <label for="dni">
-                    DNI <span class="required-mark">*</span>
+                    Número de documento <span class="required-mark">*</span>
                 </label>
                 <div class="input-with-icon">
                     <span class="input-with-icon__symbol">
@@ -57,20 +72,18 @@
                         id="dni"
                         name="dni"
                         type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]{8}"
                         value="{{ old('dni', $empleado->dni ?? '') }}"
-                        minlength="8"
-                        maxlength="8"
-                        placeholder="12345678"
+                        maxlength="30"
                         required
                         autocomplete="off"
+                        aria-describedby="empleado-documento-ayuda{{ $errors->has('dni') ? ' empleado-documento-error' : '' }}"
+                        @error('dni') aria-invalid="true" @enderror
                         @class(['is-invalid' => $errors->has('dni')])
                     >
                 </div>
-                <small>Debe contener exactamente 8 números y no puede repetirse.</small>
+                <small id="empleado-documento-ayuda">El DNI debe tener 8 dígitos. Para los demás tipos, escribe el número tal como figura en el documento.</small>
                 @error('dni')
-                    <small class="field-error">{{ $message }}</small>
+                    <small id="empleado-documento-error" class="field-error">{{ $message }}</small>
                 @enderror
             </div>
 

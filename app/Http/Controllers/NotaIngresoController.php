@@ -225,7 +225,7 @@ class NotaIngresoController extends Controller
             'pasosRegistro' => $this->pasosRegistro(),
             'pasoActual' => $origenListo ? 2 : 1,
             'empleadosActivos' => in_array($motivo, ['DEVOLUCION_HERRAMIENTA', 'RETORNO_MATERIAL', 'DEVOLUCION_MATERIAL_MALOGRADO'], true)
-                ? Empleado::query()->activos()->orderBy('nombre_completo')->get(['id', 'nombre_completo', 'dni'])
+                ? Empleado::query()->activos()->orderBy('nombre_completo')->get(['id', 'nombre_completo', 'tipo_documento', 'dni'])
                 : collect(),
         ]);
     }
